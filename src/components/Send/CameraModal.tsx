@@ -11,7 +11,6 @@ import Modal from "../Modal";
 import IconClose from "@/assets/icons/close.svg";
 import IconCamera from "@/assets/icons/camera.photo.svg";
 import RefreshIcon from "@/assets/icons/refresh.svg";
-import UploadIcon from "@/assets/icons/upload.image.svg";
 import { normalizeImageOrientation } from "./imageUtils";
 
 interface Props {
@@ -19,10 +18,9 @@ interface Props {
   to: number;
   isOpen: boolean;
   onClose: () => void;
-  onSelectFilesClick: () => void;
 }
 
-const CameraModal: FC<Props> = ({ context, to, isOpen, onClose, onSelectFilesClick }) => {
+const CameraModal: FC<Props> = ({ context, to, isOpen, onClose }) => {
   const [stream, setStream] = useState<MediaStream | null>(null);
   const [facingMode, setFacingMode] = useState<"user" | "environment">("user");
   const [cameraError, setCameraError] = useState<string | null>(null);
@@ -316,16 +314,6 @@ const CameraModal: FC<Props> = ({ context, to, isOpen, onClose, onSelectFilesCli
             <div className="flex flex-col items-center justify-center p-8 text-center gap-3 text-gray-300">
               <IconCamera className="w-12 h-12 stroke-current opacity-40" />
               <p className="text-sm max-w-xs">{cameraError}</p>
-              <button
-                type="button"
-                onClick={() => {
-                  handleClose();
-                  onSelectFilesClick();
-                }}
-                className="mt-2 px-4 py-2 bg-primary-500 hover:bg-primary-600 text-white rounded-lg text-sm font-medium transition-colors"
-              >
-                Choose Photo or Video from Device
-              </button>
             </div>
           ) : (
             <>
@@ -402,19 +390,7 @@ const CameraModal: FC<Props> = ({ context, to, isOpen, onClose, onSelectFilesCli
               </div>
             </div>
           ) : !cameraError ? (
-            <div className="flex items-center justify-between w-full">
-              <button
-                type="button"
-                onClick={() => {
-                  handleClose();
-                  onSelectFilesClick();
-                }}
-                className="text-xs text-gray-500 dark:text-gray-400 hover:text-primary-500 dark:hover:text-primary-400 flex items-center gap-1.5 transition-colors"
-              >
-                <UploadIcon className="w-4 h-4" />
-                <span>Upload from device</span>
-              </button>
-
+            <div className="flex items-center justify-center w-full">
               <button
                 type="button"
                 onClick={handleCapture}
@@ -424,8 +400,6 @@ const CameraModal: FC<Props> = ({ context, to, isOpen, onClose, onSelectFilesCli
               >
                 <div className="w-full h-full rounded-full bg-primary-500 group-hover:bg-primary-600 transition-colors" />
               </button>
-
-              <div className="w-20" />
             </div>
           ) : (
             <div className="flex justify-end w-full">
