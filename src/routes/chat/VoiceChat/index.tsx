@@ -144,7 +144,7 @@ const VoiceChat = ({ id, context = "channel" }: Props) => {
           `https://vocespace.com/${context}_${id}_${encodeURIComponent(genUUID())}`
         );
       } else {
-        if (isAdmin) {
+        if (isAdmin && !isNative()) {
           // 跳转到/setting/video
           navigate("/setting/video");
           return null;
