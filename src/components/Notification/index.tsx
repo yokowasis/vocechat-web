@@ -1,32 +1,38 @@
 import { memo, useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 
-import { vapidKey } from "@/app/config";
+import { isNative, vapidKey } from "@/app/config";
 import { useUpdateDeviceTokenMutation } from "@/app/services/auth";
+import { useAppSelector } from "@/app/store";
 import useDeviceToken from "./useDeviceToken";
 
-let updated = false;
+let updatedKey = "";
 let updating = false;
 const Notification = () => {
   const navigateTo = useNavigate();
+  const uid = useAppSelector((store) => store.authData.user?.uid ?? 0);
   const token = useDeviceToken(vapidKey);
   const [updateDeviceToken] = useUpdateDeviceTokenMutation();
   useEffect(() => {
     const updateToken = async (token: string) => {
-      if (!token || updating || updated) return;
+      if (!token || !uid) return;
+      const key = `${uid}:${token}`;
+      if (updating || updatedKey === key) return;
       try {
         updating = true;
-        await updateDeviceToken(token);
-        updated = true;
-      } catch {
+        await updateDeviceToken(token).unwrap();
+        updatedKey = key;
+      } catch (err) {
+        console.warn("Failed to update FCM device token", err);
+      } finally {
         updating = false;
-        updated = true;
       }
     };
     updateToken(token as string);
-  }, [token]);
+  }, [token, uid]);
 
   useEffect(() => {
+    if (isNative()) return;
     const handleServiceWorkerMessage = (event: MessageEvent) => {
       const { newPath } = event.data;
       if (newPath && document.hidden) {

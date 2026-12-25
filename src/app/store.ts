@@ -11,6 +11,7 @@ import { notificationApi } from "./services/notification";
 import { serverApi } from "./services/server";
 import { userApi } from "./services/user";
 import authDataReducer from "./slices/auth.data";
+import callReducer from "./slices/call";
 import channelsReducer from "./slices/channels";
 import favoritesReducer from "./slices/favorites";
 import footprintReducer from "./slices/footprint";
@@ -28,6 +29,7 @@ import voiceReducer from "./slices/voice";
 
 const reducer = combineReducers({
   authData: authDataReducer,
+  incomingCall: callReducer,
   voice: voiceReducer,
   ui: uiReducer,
   footprint: footprintReducer,

@@ -1,0 +1,39 @@
+{
+  "project_info": {
+    "project_number": "577206986818",
+    "project_id": "cbt-login",
+    "storage_bucket": "cbt-login.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:577206986818:android:067e3c1666fd6ccbfd25db",
+        "android_client_info": {
+          "package_name": "id.web.bimasoft.vocechat"
+        }
+      },
+      "oauth_client": [
+        {
+          "client_id": "577206986818-3nb0u6k8hf2vk80a33uggs8hrcekl3ss.apps.googleusercontent.com",
+          "client_type": 3
+        }
+      ],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCIEGk7ZOb1fwC_pXXOOOqBkfo7ZMKCniU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": [
+            {
+              "client_id": "577206986818-3nb0u6k8hf2vk80a33uggs8hrcekl3ss.apps.googleusercontent.com",
+              "client_type": 3
+            }
+          ]
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

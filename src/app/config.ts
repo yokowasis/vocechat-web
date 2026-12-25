@@ -1,5 +1,10 @@
+import { Capacitor } from "@capacitor/core";
 import i18n from "../i18n";
 import { Price } from "../types/common";
+
+// Origin of the VoceChat server used by the native Android app.
+export const NATIVE_SERVER_ORIGIN = `https://vocechat.i54uhhrudw32r4px6mkvllse.sg.app.web.id`;
+export const isNative = () => Capacitor.isNativePlatform();
 
 const prices: Price[] = [
   {
@@ -19,6 +24,10 @@ const dev_origin = process.env.REACT_APP_OFFICIAL_DEMO ? official_dev : local_de
 // const local_dev = `https://im.ttt.td`;
 // 在 widget 模式下，使用 widget 脚本所在的 origin
 const getBaseOrigin = () => {
+  if (isNative()) {
+    console.log("[Config] Using native server origin:", NATIVE_SERVER_ORIGIN);
+    return NATIVE_SERVER_ORIGIN;
+  }
   if (process.env.REACT_APP_RELEASE) {
     // 检查是否有 widget origin（Shadow DOM 模式）
     const widgetOrigin = (window as any).__VOCECHAT_WIDGET_ORIGIN__;

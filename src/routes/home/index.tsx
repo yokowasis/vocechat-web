@@ -7,7 +7,6 @@ import { updateRememberedNavs } from "@/app/slices/ui";
 import { useAppSelector } from "@/app/store";
 import Loading from "@/components/Loading";
 import Manifest from "@/components/Manifest";
-import Notification from "@/components/Notification";
 import ReLoginModal from "@/components/ReLoginModal";
 import Tooltip from "@/components/Tooltip";
 import UnreadTabTip from "@/components/UnreadTabTip";
@@ -68,7 +67,6 @@ function HomePage() {
       {!guest && <UnreadTabTip />}
       {!guest && <Voice />}
       <Manifest />
-      {!guest && <Notification />}
       <div
         className={`vocechat-container flex w-screen ${
           isIOS() ? "h-screen" : "h-[var(--vh-visible,100vh)]"

@@ -4,7 +4,10 @@ import { Provider, shallowEqual } from "react-redux";
 import { HashRouter, Route, Routes } from "react-router-dom";
 
 import Meta from "@/components/Meta";
+import Notification from "@/components/Notification";
 import useDeviceToken from "@/components/Notification/useDeviceToken";
+import IncomingCallBridge from "@/components/IncomingCall/IncomingCallBridge";
+import IncomingCallOverlay from "@/components/IncomingCall/IncomingCallOverlay";
 import RequireAuth from "@/components/RequireAuth";
 import RequireNoAuth from "@/components/RequireNoAuth";
 import RequireSingleTab from "@/components/RequireSingleTab";
@@ -56,6 +59,9 @@ const PageRoutes = () => {
   }, [online]);
   return (
     <HashRouter>
+      <IncomingCallBridge />
+      <Notification />
+      <IncomingCallOverlay />
       <Routes>
         <Route
           path="/guest_login"

@@ -17,6 +17,7 @@ import { register } from "./serviceWorkerRegistration";
 import "./i18n";
 import "./libs/polyfills";
 
+import { isNative } from "./app/config";
 import { isDarkMode, reloadCurrentPage } from "./utils";
 
 console.info(
@@ -45,19 +46,21 @@ root.render(
   </Suspense>
 );
 
-register({
-  // onSuccess: () => {
-  //   toast.success("Service Worker Installed");
-  // },
-  onUpdate: (reg) => {
-    const handleUpdate = () => {
-      reg.unregister().then(() => {
-        reloadCurrentPage();
+if (!isNative()) {
+  register({
+    // onSuccess: () => {
+    //   toast.success("Service Worker Installed");
+    // },
+    onUpdate: (reg) => {
+      const handleUpdate = () => {
+        reg.unregister().then(() => {
+          reloadCurrentPage();
+        });
+      };
+      toast((t) => <NewVersion id={t.id} handleUpdate={handleUpdate} />, {
+        duration: Infinity,
+        position: "top-right"
       });
-    };
-    toast((t) => <NewVersion id={t.id} handleUpdate={handleUpdate} />, {
-      duration: Infinity,
-      position: "top-right"
-    });
-  }
-});
+    }
+  });
+}

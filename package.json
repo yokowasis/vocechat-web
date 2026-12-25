@@ -3,6 +3,11 @@
   "version": "0.9.122",
   "homepage": "https://voce.chat",
   "dependencies": {
+    "@capacitor/android": "7.4.3",
+    "@capacitor/app": "7.1.2",
+    "@capacitor/browser": "7.0.5",
+    "@capacitor/core": "7.4.3",
+    "@capacitor/push-notifications": "7.0.7",
     "@metamask/onboarding": "^1.0.1",
     "@pmmmwh/react-refresh-webpack-plugin": "^0.6.1",
     "@radix-ui/react-popover": "^1.1.14",
@@ -119,6 +124,7 @@
   },
   "devDependencies": {
     "@babel/core": "^7.28.0",
+    "@capacitor/cli": "7.4.3",
     "@eslint/js": "^9.32.0",
     "@types/lodash": "^4.17.20",
     "@types/masonry-layout": "^4.2.8",

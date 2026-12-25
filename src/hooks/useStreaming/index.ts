@@ -45,6 +45,8 @@ import {
   UserSettingsEvent,
   UsersStateEvent,
 } from "@/types/sse";
+import { isNative } from "@/app/config";
+import { buildInviteFromChatEvent, showIncomingCall } from "@/components/IncomingCall/call";
 import { getLocalAuthData, isElectronContext } from "@/utils";
 import chatMessageHandler from "./chat.handler";
 import { shallowEqual } from "react-redux";
@@ -172,8 +174,8 @@ export default function useStreaming() {
       ready = false;
     };
     SSE.onerror = (err) => {
-      // 断网了 或者 页面隐藏了
-      if (!navigator.onLine || isTabHidden()) {
+      // 断网了 或者 页面隐藏了（原生 App 后台需要保持 SSE 以接收来电）
+      if (!navigator.onLine || (isTabHidden() && !isNative())) {
         stopStreaming();
         return;
       }
@@ -446,6 +448,10 @@ export default function useStreaming() {
           break;
         }
         case "chat": {
+          const invite = buildInviteFromChatEvent(data, loginUidRef.current);
+          if (invite) {
+            showIncomingCall(invite);
+          }
           chatMessageHandler(data, dispatch, {
             afterMid: window.AFTER_MID ?? 0,
             ready,
@@ -488,6 +494,24 @@ export default function useStreaming() {
       // bug in electron webview: https://github.com/electron/electron/issues/28677
       console.info("debug SSE: visibility changed", isTabHidden());
       const tabHidden = isTabHidden();
+      if (isNative()) {
+        // Native app keeps the SSE alive in background via a foreground service.
+        // On return to foreground, reconnect only if the connection is gone or stale.
+        if (tabHidden) {
+          hiddenTime = new Date().getTime();
+          return;
+        }
+        const elapsedTime = (new Date().getTime() - hiddenTime) / 1000;
+        const needReconnect =
+          !SSE || SSE.readyState === EventSource.CLOSED || elapsedTime > 120;
+        if (needReconnect) {
+          if (SSE) {
+            stopStreaming();
+          }
+          startStreaming();
+        }
+        return;
+      }
       if (tabHidden) {
         // 记录隐藏时间
         hiddenTime = new Date().getTime();

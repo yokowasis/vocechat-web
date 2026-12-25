@@ -4,7 +4,7 @@ import { shallowEqual } from "react-redux";
 import { useNavigate } from "react-router-dom";
 import { QRCodeCanvas } from "qrcode.react";
 
-import { BASE_ORIGIN } from "@/app/config";
+import { BASE_ORIGIN, isNative } from "@/app/config";
 import { compareVersion } from "@/utils";
 import { useAppSelector } from "@/app/store";
 import QRCode from "@/components/QRCode";
@@ -21,7 +21,13 @@ const GuestBlankPlaceholder = () => {
   const serverVersion = useAppSelector((store) => store.server.version, shallowEqual);
   const logo = useAppSelector((store) => store.server.logo, shallowEqual);
 
-  const useIframe = useMemo(() => compareVersion(serverVersion, IFRAME_MIN_VERSION) >= 0, [serverVersion]);
+  // The server landing page navigates its top-level frame on sign-in. In a
+  // Capacitor WebView that leaves the app and opens the server in a browser,
+  // so use the local React landing screen on native instead.
+  const useIframe = useMemo(
+    () => !isNative() && compareVersion(serverVersion, IFRAME_MIN_VERSION) >= 0,
+    [serverVersion]
+  );
 
   const getQRDataURL = (): string | null => {
     const canvas = qrCanvasRef.current?.querySelector("canvas");
@@ -54,7 +60,10 @@ const GuestBlankPlaceholder = () => {
       if (e.data.type === "iframe_ready" && e.data.page === "guest") {
         sendServerInfo();
       }
-      if (e.data.type === "action" && e.data.action === "sign_in") {
+      if (
+        e.data.type === "login_click" ||
+        (e.data.type === "action" && e.data.action === "sign_in")
+      ) {
         navigateTo("/login");
       }
     };
