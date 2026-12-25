@@ -10,6 +10,7 @@ import android.media.AudioAttributes;
 import android.os.Build;
 import androidx.core.app.NotificationCompat;
 import org.json.JSONObject;
+import java.util.Map;
 
 final class CallNotifications {
 
@@ -227,6 +228,31 @@ final class CallNotifications {
             call.put(EXTRA_CREATED_AT, createdAt > 0 ? createdAt : System.currentTimeMillis());
         } catch (Exception e) {
             // ignore
+        }
+        return call;
+    }
+
+    static JSONObject callInfoFromFcmData(Map<String, String> data) {
+        JSONObject call = new JSONObject();
+        if (data == null) return call;
+        try {
+            String url = data.get("vocechat_call_url");
+            if (url != null) call.put(EXTRA_URL, url);
+            String callerName = data.get("vocechat_call_caller_name");
+            call.put(EXTRA_CALLER_NAME, callerName != null ? callerName : "Unknown caller");
+            call.put(EXTRA_FROM_UID, toLong(data.get("vocechat_from_uid")));
+            String context = data.get("vocechat_call_context");
+            call.put(EXTRA_CONTEXT, context != null ? context : "dm");
+            call.put(EXTRA_TARGET_ID, toLong(data.get("vocechat_call_target_id")));
+            long createdAt = toLong(data.get("vocechat_call_created_at"));
+            if (createdAt <= 0L) createdAt = System.currentTimeMillis();
+            // The server does not allocate the chat mid until after sending FCM.
+            // Use the invite timestamp as a stable local ID, then dedupe against
+            // the later SSE/history copy by Vocespace URL in the web layer.
+            call.put(EXTRA_MID, createdAt);
+            call.put(EXTRA_CREATED_AT, createdAt);
+        } catch (Exception ignored) {
+            // Return the partial call payload; the caller validates the URL.
         }
         return call;
     }

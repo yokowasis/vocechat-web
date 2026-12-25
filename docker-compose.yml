@@ -1,6 +1,10 @@
 services:
   vocechat-server:
-    image: privoce/vocechat-server:latest
+    image: vocechat-server:0.5.41-call-fcm
+    pull_policy: build
+    build:
+      context: ./server
+      dockerfile: Dockerfile
     container_name: vocechat-server
     restart: unless-stopped
     expose:

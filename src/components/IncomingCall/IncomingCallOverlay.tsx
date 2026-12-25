@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { shallowEqual } from "react-redux";
-import { Browser } from "@capacitor/browser";
+import { useNavigate } from "react-router-dom";
 
 import { isNative } from "@/app/config";
 import { useAppSelector } from "@/app/store";
@@ -9,6 +9,7 @@ import { dismissCall, stopIncomingCall } from "./call";
 const MAX_RING_MS = 90 * 1000;
 
 const IncomingCallOverlay = () => {
+  const navigate = useNavigate();
   const active = useAppSelector((store) => store.incomingCall.active, shallowEqual);
   const invite = useAppSelector((store) => store.incomingCall.invite, shallowEqual);
   const [busy, setBusy] = useState(false);
@@ -38,7 +39,12 @@ const IncomingCallOverlay = () => {
     stopIncomingCall();
     try {
       if (isNative()) {
-        await Browser.open({ url });
+        const params = new URLSearchParams({
+          url,
+          context: invite.context,
+          targetId: `${invite.targetId}`,
+        });
+        navigate(`/call?${params.toString()}`);
       } else {
         window.open(url, "_blank", "noopener,noreferrer");
       }

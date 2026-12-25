@@ -39,6 +39,7 @@ const AdminBotChatPage = lazy(() => import("./adminBotChat"));
 const GuestLogin = lazy(() => import("./guest"));
 const ChatPage = lazy(() => import("./chat"));
 const HomePage = lazy(() => import("./home"));
+const CallPage = lazy(() => import("./call"));
 
 let toastId: string;
 const PageRoutes = () => {
@@ -274,6 +275,14 @@ const PageRoutes = () => {
               }
             />
           </Route>
+          <Route
+            path="call"
+            element={
+              <LazyIt key="call">
+                <CallPage />
+              </LazyIt>
+            }
+          />
           <Route
             path="favs"
             element={

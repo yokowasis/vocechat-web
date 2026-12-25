@@ -1,7 +1,6 @@
 import { useEffect } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, type NavigateFunction } from "react-router-dom";
 import { App } from "@capacitor/app";
-import { Browser } from "@capacitor/browser";
 import { PushNotifications } from "@capacitor/push-notifications";
 import { shallowEqual } from "react-redux";
 
@@ -15,13 +14,21 @@ import {
   parsePushTarget,
   parseVocespaceInviteUrl,
   restoreActiveCall,
+  showIncomingCall,
   PushChatTarget,
 } from "./call";
 import { CallRinging, NotificationExtras } from "./native";
 
 let consumingAction = false;
 
-const consumePendingAction = async () => {
+const getCallPath = (url: string, context?: string, targetId?: number) => {
+  const params = new URLSearchParams({ url });
+  if (context) params.set("context", context);
+  if (targetId) params.set("targetId", `${targetId}`);
+  return `/call?${params.toString()}`;
+};
+
+const consumePendingAction = async (navigate: NavigateFunction) => {
   if (!isNative() || consumingAction) return;
   consumingAction = true;
   try {
@@ -31,12 +38,7 @@ const consumePendingAction = async () => {
     const url = pending.url || stateInvite?.url;
     dismissCall();
     if (pending.action === "accept" && url) {
-      try {
-        await Browser.open({ url });
-      } catch (err) {
-        console.warn("Unable to open call url", err);
-        window.open(url, "_blank");
-      }
+      navigate(getCallPath(url, pending.context, pending.targetId));
     }
   } catch (err) {
     console.warn("consumePendingAction failed", err);
@@ -106,7 +108,7 @@ const IncomingCallBridge = () => {
 
     const onVisibilityChange = () => {
       if (document.visibilityState !== "visible") return;
-      consumePendingAction();
+      consumePendingAction(navigate);
       restoreNativeCallIfNeeded();
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
@@ -119,6 +121,29 @@ const IncomingCallBridge = () => {
           async (notification) => {
             if (disposed) return;
             const data = (notification.data || {}) as NotificationExtras;
+            const callUrl = data.vocechat_call_url;
+            if (typeof callUrl === "string" && callUrl.startsWith("https://")) {
+              const createdAt = Number(data.vocechat_call_created_at) || Date.now();
+              const fromUid = Number(data.vocechat_from_uid) || 0;
+              const targetId = Number(data.vocechat_call_target_id) || fromUid;
+              showIncomingCall(
+                {
+                  mid: createdAt,
+                  url: callUrl,
+                  fromUid,
+                  context: data.vocechat_call_context === "channel" ? "channel" : "dm",
+                  targetId,
+                  createdAt,
+                  callerName:
+                    typeof data.vocechat_call_caller_name === "string"
+                      ? data.vocechat_call_caller_name
+                      : undefined,
+                },
+                // The custom Android FCM service already started native ringing.
+                { startNative: false }
+              );
+              return;
+            }
             const body = (notification.body || data.content || "") as string;
             if (!parseVocespaceInviteUrl(body)) return;
             const target = parsePushTarget(data);
@@ -149,12 +174,12 @@ const IncomingCallBridge = () => {
         });
         handles.push(tapHandle);
         const actionHandle = await CallRinging.addListener("callAction", () => {
-          consumePendingAction();
+          consumePendingAction(navigate);
         });
         handles.push(actionHandle);
         const appStateHandle = await App.addListener("appStateChange", ({ isActive }) => {
           if (!isActive) return;
-          consumePendingAction();
+          consumePendingAction(navigate);
           restoreNativeCallIfNeeded();
         });
         handles.push(appStateHandle);
@@ -173,7 +198,7 @@ const IncomingCallBridge = () => {
           if (extras && !disposed) handleNotificationTap(extras);
         })
         .catch((err) => console.warn("getInitialNotification failed", err));
-      consumePendingAction();
+      consumePendingAction(navigate);
       restoreNativeCallIfNeeded();
       return handles;
     };

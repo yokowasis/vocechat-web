@@ -10,6 +10,7 @@ import { ChatContext } from "@/types/common";
 import Tooltip from "@/components/Tooltip";
 import { useVoice } from "@/components/Voice";
 import { compareVersion, isInIframe } from "@/utils";
+import { isNative } from "@/app/config";
 import IconHeadphone from "@/assets/icons/headphone.svg";
 import { useEffect, useMemo, useState } from "react";
 import useSendMessage from "@/hooks/useSendMessage";
@@ -106,15 +107,16 @@ const VoiceChat = ({ id, context = "channel" }: Props) => {
       content: `Join Vocespace Meeting: ${url}`,
       from_uid: loginUid,
     });
+    return url;
   };
 
-  const handleSendVocespaceRequest = async () => {
+  const handleSendVocespaceRequest = async (): Promise<string | null> => {
     const genUUID = () =>
       "10000000-1000-4000-8000-100000000000".replace(/[018]/g, (c) =>
         (+c ^ (crypto.getRandomValues(new Uint8Array(1))[0] & (15 >> (+c / 4)))).toString(16)
       );
     if (vocespaceConfig && vocespaceConfig.state && vocespaceConfig.state === "undeployed") {
-      await sendVoceSpaceMsg(
+      return await sendVoceSpaceMsg(
         `https://vocespace.com/${context}_${id}_${encodeURIComponent(genUUID())}`
       );
     } else if (vocespaceConfig && vocespaceConfig?.enabled && vocespaceConfig.state === "success") {
@@ -135,18 +137,19 @@ const VoiceChat = ({ id, context = "channel" }: Props) => {
       } else {
         url = `https://${url}/${context}_${id}`;
       }
-      await sendVoceSpaceMsg(url);
+      return await sendVoceSpaceMsg(url);
     } else {
       if (!showVoceSpace) {
-        await sendVoceSpaceMsg(
+        return await sendVoceSpaceMsg(
           `https://vocespace.com/${context}_${id}_${encodeURIComponent(genUUID())}`
         );
       } else {
         if (isAdmin) {
           // 跳转到/setting/video
           navigate("/setting/video");
+          return null;
         } else {
-          await sendVoceSpaceMsg(
+          return await sendVoceSpaceMsg(
             `https://vocespace.com/${context}_${id}_${encodeURIComponent(genUUID())}`
           );
         }
@@ -158,7 +161,11 @@ const VoiceChat = ({ id, context = "channel" }: Props) => {
       return isIframe ? handleInIframe() : joinedAtThisContext ? toggleDashboard() : handleJoin();
     } else {
       // 向当前频道中发送Vocespace链接
-      await handleSendVocespaceRequest();
+      const url = await handleSendVocespaceRequest();
+      if (url && isNative()) {
+        const params = new URLSearchParams({ url, context, targetId: `${id}` });
+        navigate(`/call?${params.toString()}`);
+      }
     }
   };
 

@@ -117,7 +117,12 @@ export const showIncomingCall = (
   const { skipHandled = false, startNative = true } = options;
   if (!skipHandled && handledMids.has(invite.mid)) return false;
   const existing = store.getState().incomingCall;
-  if (existing.active && existing.invite?.mid === invite.mid) return false;
+  if (
+    existing.active &&
+    (existing.invite?.mid === invite.mid || existing.invite?.url === invite.url)
+  ) {
+    return false;
+  }
   if (!skipHandled) markHandled(invite.mid);
   const fullInvite: IncomingCallInvite = {
     ...invite,

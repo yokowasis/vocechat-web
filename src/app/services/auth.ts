@@ -9,7 +9,7 @@ import {
   RenewTokenResponse
 } from "@/types/auth";
 import { UserRegDTO, UserRegResponse } from "@/types/user";
-import BASE_URL, { KEY_DEVICE_ID, KEY_DEVICE_TOKEN, KEY_LOCAL_MAGIC_TOKEN } from "../config";
+import BASE_URL, { isNative, KEY_DEVICE_ID, KEY_DEVICE_TOKEN, KEY_LOCAL_MAGIC_TOKEN } from "../config";
 import { resetAuthData, setAuthData, updateInitialized, updateToken } from "../slices/auth.data";
 import baseQuery from "./base.query";
 import { setReady, updateSSEStatus } from "../slices/ui";
@@ -17,8 +17,9 @@ import { setReady, updateSSEStatus } from "../slices/ui";
 const getDeviceId = () => {
   let d = localStorage.getItem(KEY_DEVICE_ID);
   const dt = localStorage.getItem(KEY_DEVICE_TOKEN) || "";
-  if (!d) {
-    d = `web:${nanoid()}`;
+  const expectedPrefix = isNative() ? "android:" : "web:";
+  if (!d || !d.startsWith(expectedPrefix)) {
+    d = `${expectedPrefix}${nanoid()}`;
     localStorage.setItem(KEY_DEVICE_ID, d);
   }
   return { device: d, device_token: dt };
