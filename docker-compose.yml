@@ -1,6 +1,6 @@
 services:
   vocechat-server:
-    image: yokowasis/vocechat-server:0.5.41-call-fcm
+    image: privoce/vocechat-server:latest
     pull_policy: always
     container_name: vocechat-server
     restart: unless-stopped
